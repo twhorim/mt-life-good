@@ -1,0 +1,556 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생기부 AI 실습실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: teacher workshop tool, same look as the training deck
+   IDEA the deck's master: deep green stage, a white rounded sheet laid on it, soft rings in the background
+   PICTURE the working tools themselves on the white sheet; phone drawn in deep green
+   COLOUR green #00703E ground, deep #004E2A, pale green panels, yellow badge #FBAE40, orange accent #F26B43
+   TYPE Noto Sans KR 500/800 (closest web face to the deck's Paperlogy)
+   LAYOUT green header with badge, title and round step stops; white sheet holds each step; phone: stacked */
+:root{color-scheme:light dark;--stage:light-dark(#00703e,#0b2a1a);--deep:light-dark(#004e2a,#06200f);--sheet:light-dark(#ffffff,#111d16);--ink:light-dark(#263029,#e6eee8);--mute:light-dark(#5e6762,#a3b2a8);--pale:light-dark(#f1f6f2,#18291f);--light:light-dark(#d7ebdd,#1f3a2a);--green:light-dark(#00703e,#4cc583);--yel:#fbae40;--org:light-dark(#f26b43,#ff8a63);--ring:light-dark(#eef3ef,#15241b);--line:light-dark(#d5ddd7,#2a3d31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.65 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+header{position:relative;overflow:hidden;padding:clamp(26px,4vw,48px) max(5vw,16px) clamp(20px,3vw,32px);color:#fff}
+header::before,header::after{content:"";position:absolute;border-radius:50%;border:clamp(40px,6vw,80px) solid rgba(255,255,255,.07);pointer-events:none}
+header::before{width:520px;height:520px;right:-140px;top:-300px}
+header::after{width:360px;height:360px;left:-180px;bottom:-260px}
+header .wrap{position:relative;z-index:1}
+.badge{display:inline-block;background:var(--yel);color:#263029;font-weight:700;font-size:14px;padding:4px 14px;border-radius:999px;margin-bottom:12px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;color:#fff}
+.lede{margin:0;color:rgba(255,255,255,.85);max-width:66ch}
+.num{font-weight:800;font-variant-numeric:tabular-nums}
+nav.line{display:flex;gap:10px;overflow-x:auto;margin-top:24px;padding-bottom:4px}
+nav.line a{flex:1 0 190px;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:10px 16px 10px 10px;color:#fff;text-decoration:none;background:rgba(255,255,255,.1);border-radius:999px;min-height:56px}
+nav.line a .num{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--deep);display:grid;place-items:center;font-size:18px;grid-row:span 2}
+nav.line a b{white-space:nowrap;line-height:1.2}
+nav.line a small{font-size:13px;opacity:.8;white-space:nowrap;line-height:1.2}
+nav.line a:hover{background:rgba(255,255,255,.18)}
+nav.line a[aria-current=page]{background:#fff;color:var(--deep)}
+nav.line a[aria-current=page] .num{background:var(--org);color:#fff}
+nav.line a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main.sheet{position:relative;overflow:hidden;background:var(--sheet);border-radius:28px;margin:0 max(2.5vw,10px);padding:clamp(24px,3.5vw,44px) max(3vw,16px)}
+main.sheet::before{content:"";position:absolute;width:640px;height:640px;left:-260px;bottom:-320px;border-radius:50%;border:90px solid var(--ring);pointer-events:none}
+main.sheet::after{content:"";position:absolute;width:420px;height:420px;right:-160px;top:-200px;border-radius:50%;border:70px solid var(--ring);pointer-events:none}
+main.sheet>.wrap{position:relative;z-index:1}
+section.step{display:none}
+section.step.on{display:block}
+.head{margin-bottom:20px}
+h2{font-size:clamp(26px,3.2vw,32px);line-height:1.15;letter-spacing:-.02em;margin:0;font-weight:800;color:var(--ink)}
+.head p{margin:6px 0 0;color:var(--mute);max-width:72ch}
+h3{margin:0 0 10px;font-size:17px;font-weight:700;color:var(--green)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--pale);padding:20px;border-radius:18px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+textarea,input[type=text],select{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--sheet);border:1.5px solid var(--line);padding:10px 12px;border-radius:12px}
+textarea{resize:vertical;min-height:80px}
+textarea:focus,input:focus,select:focus{outline:3px solid color-mix(in srgb,var(--green) 45%,transparent);outline-offset:0;border-color:var(--green)}
+button{font:700 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border:1.5px solid var(--green);background:var(--sheet);color:var(--green);cursor:pointer;border-radius:999px}
+button.pri{background:var(--green);color:#fff}
+button:hover{background:var(--light)}
+button.pri:hover{background:var(--deep)}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+pre.out{background:var(--sheet);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:0;font:14px/1.7 "Noto Sans KR",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:560px;overflow:auto}
+.prin{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.prin div{background:var(--pale);border-radius:18px;padding:16px}
+.prin .num{width:44px;height:44px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:20px;margin-bottom:10px}
+.prin b{display:block;font-size:17px}
+.prin span{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{min-height:40px;padding:0 16px;border:1.5px solid var(--green);background:var(--sheet);color:var(--green);font:700 14px/1 inherit;font-family:inherit;cursor:pointer;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.card{background:var(--pale);padding:18px;border-radius:18px;display:flex;flex-direction:column}
+.card .meta{font-size:13px;color:var(--mute);margin-bottom:8px}
+.weak{margin:0 0 10px;font-size:16px;color:var(--mute);text-decoration:line-through;text-decoration-color:var(--org);text-decoration-thickness:2px}
+.card textarea{min-height:74px}
+.model{display:none;margin-top:12px;background:var(--sheet);border:1.5px solid var(--green);border-radius:14px;padding:12px 14px}
+.card.open .model{display:block}
+.model p{margin:0 0 6px}
+.model small{display:block;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;margin-right:6px;background:var(--green);color:#fff;white-space:nowrap;border-radius:999px}
+.tag.r{background:var(--org)}
+.pat{background:var(--sheet);border:1.5px solid var(--green);border-radius:14px;padding:14px;font-size:16px;line-height:1.85}
+.pat em{font-style:normal;font-weight:700;color:var(--org);background:color-mix(in srgb,var(--org) 12%,transparent);border-radius:6px;padding:0 4px}
+.bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:6px}
+.bank div{background:var(--sheet);padding:12px 14px;border-radius:14px}
+.bank b{display:block;margin-bottom:4px;font-size:14px;color:var(--green)}
+.bank span{font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;background:var(--sheet);border-radius:14px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--green);color:#fff;white-space:nowrap}
+td.x{text-decoration:line-through;text-decoration-color:var(--org);color:var(--mute)}
+.ex{background:var(--sheet);padding:14px 16px;border-radius:14px;line-height:1.85}
+.app{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+.phone{border:10px solid var(--deep);border-radius:36px;background:var(--sheet);padding:18px 16px 20px;max-width:380px;width:100%;box-shadow:0 12px 30px -12px rgba(0,78,42,.45)}
+.phone .bar{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin:-4px 4px 12px}
+.phone h3{font-size:20px;margin:0 0 2px;color:var(--ink)}
+.phone .sub{font-size:13px;color:var(--mute);margin:0 0 10px}
+.phone label{margin-top:10px}
+.phone textarea{min-height:70px;font-size:16px}
+.roles{display:flex;flex-wrap:wrap;gap:6px}
+.roles .chip{min-height:36px;padding:0 12px;font-size:13px}
+.coach{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.coach i{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.coach i.on{background:var(--green);border-color:var(--green);color:#fff}
+.coach small{font-size:12px;color:var(--mute);flex-basis:100%}
+.sent{margin-top:10px;font-size:14px;font-weight:700;min-height:1.6em;color:var(--green)}
+.stu{background:var(--pale);margin-bottom:10px;border-radius:16px}
+.stu summary{cursor:pointer;padding:12px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;font-weight:700}
+.stu summary span{font-weight:500;font-size:13px;color:var(--mute);white-space:nowrap}
+.stu .body{padding:0 16px 16px}
+.ent{padding:10px 12px;margin-bottom:8px;background:var(--sheet);border-radius:12px;font-size:14px}
+.ent b{display:block;font-size:13px;color:var(--green)}
+.ent.new{outline:2px solid var(--yel)}
+.pick{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;background:var(--sheet);border-radius:12px;font-weight:500;font-size:14px}
+.pick input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--green)}
+.seg{display:flex;background:var(--sheet);border:1.5px solid var(--green);border-radius:999px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.bytes{font-size:13px;color:var(--mute);text-align:right;margin-top:4px}
+.bytes.over{color:var(--org);font-weight:700}
+details.res{margin-top:14px;background:var(--sheet);padding:0 16px;border-radius:14px}
+details.res summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--green)}
+details.res div{padding-bottom:14px;font-size:14px;line-height:1.8}
+.pager{display:flex;justify-content:space-between;gap:8px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.pager a{color:var(--green);font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+footer{color:rgba(255,255,255,.8);font-size:13px;padding:22px max(5vw,16px) 30px}
+a{color:var(--green)}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{background:var(--sheet);border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:14px}
+.chk li b{color:var(--org)}
+.chk li.ok b{color:var(--green)}
+.privacy{margin-top:14px;background:var(--light);border-radius:14px;padding:12px 14px;font-size:14px}
+.privacy b{display:block;color:var(--deep)}
+.kw{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:1px 9px;margin:2px 4px 0 0}
+.kw.a{background:#2f6fde}.kw.c{background:#7b4fd1}.kw.m{background:#00703e}
+.cta{display:block;margin-top:16px;padding:16px 18px;border-radius:18px;background:var(--deep);color:#fff;text-decoration:none}
+.cta b{display:block;font-size:17px}
+.cta span{display:block;font-size:14px;opacity:.9;margin-top:2px}
+.cta:hover{background:var(--stage)}
+.cta:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.ladder{background:var(--pale);border-radius:20px;padding:18px;margin-bottom:22px}
+.ladder h3{margin:0 0 10px}.ladder h3 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:6px}
+.lad{display:grid;grid-template-columns:64px 110px minmax(0,1fr);gap:10px;align-items:start;background:var(--sheet);border-radius:14px;padding:10px 14px;margin-bottom:6px;font-size:14px}
+.lad p{margin:0}.lad b{color:var(--deep)}
+.lad .lv{font-weight:800;color:var(--mute)}
+.lad.top{outline:2px solid var(--green)}.lad.top .lv{color:var(--org)}
+.sub3{margin:26px 0 10px}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.frames>div{background:var(--pale);border-radius:18px;padding:16px}
+.frames b{display:block;color:var(--deep);margin-bottom:6px}
+.frames ul{margin:0;padding-left:0;list-style:none;font-size:14px}
+.frames li{margin:3px 0}.frames em{font-style:normal;font-weight:700;color:var(--green);margin-right:6px}
+ol.self{margin:0;padding-left:22px;font-size:15px}ol.self li{margin:4px 0}
+@media(max-width:760px){.frames{grid-template-columns:minmax(0,1fr)}.lad{grid-template-columns:56px minmax(0,1fr)}.lad p{grid-column:1/-1}}
+@media(max-width:900px){.prin{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}}
+@media(max-width:860px){.cols,.app{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+@media(max-width:600px){nav.line a{flex-basis:170px}.phone{border-width:7px;border-radius:28px}main.sheet{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <span class="badge">for 문태고등학교 교원연수</span>
+  <h1>생기부 AI 실습실</h1>
+  <p class="lede">과목별 세특부터 창체, 행발까지 잘 쓴 기록은 장면, 과정, 변화가 보이는 기록입니다. 고쳐 쓰기로 감을 잡고, 영역별 문장 패턴과 학종 평가요소를 익히고, 학생 자기평가를 받아 AI로 초안을 만들고 점검해 봅니다.</p>
+  <nav class="line" id="nav" aria-label="실습 단계">
+   <a href="#rewrite"><span class="num">1</span><b>고쳐 쓰기</b><small>20분</small></a>
+   <a href="#patterns"><span class="num">2</span><b>문장 패턴과 예시</b><small>15분</small></a>
+   <a href="#student"><span class="num">3</span><b>학생 자기평가 앱</b><small>20분</small></a>
+   <a href="#draft"><span class="num">4</span><b>AI 초안 만들기</b><small>30분</small></a>
+  </nav>
+ </div>
+</header>
+
+<main class="sheet">
+<div class="wrap">
+
+<section class="step" id="s-rewrite">
+ <div class="head"><h2>아쉬운 문장을 좋은 문장으로</h2><p>줄 그어진 문장을 직접 고쳐 써 본 뒤 예시와 비교해 보세요. 다섯 가지 원칙 중 무엇이 바뀌었는지가 핵심입니다.</p></div>
+ <div class="prin">
+  <div><span class="num">1</span><b>장면으로</b><span>평가어 대신 관찰한 행동을 씀</span></div>
+  <div><span class="num">2</span><b>과정으로</b><span>시도, 어려움, 해결의 흐름을 보여 줌</span></div>
+  <div><span class="num">3</span><b>변화로</b><span>활동 전과 후에 달라진 점을 담음</span></div>
+  <div><span class="num">4</span><b>교과의 말로</b><span>그 교과가 길러 주는 사고가 드러나게 함</span></div>
+  <div><span class="num">5</span><b>이 학생만의 것으로</b><span>다른 학생에게 붙일 수 없는 선택·방법·관점</span></div>
+ </div>
+ <div class="ladder">
+  <h3>같은 활동, 네 가지 기록 <small>학교 연수(12.3.) '좋은 학생부란?'</small></h3>
+  <div class="lad"><span class="lv">4순위</span><b>학교 + 사실</b><p>환경오염 예방교육 활동에 참여하여 활동지를 작성함.</p></div>
+  <div class="lad"><span class="lv">3순위</span><b>학교 + 평가</b><p>환경오염 예방교육 활동에 참여하여 활동지를 작성함. 이 과정에서 시민의식과 공동체 의식을 발휘함.</p></div>
+  <div class="lad"><span class="lv">2순위</span><b>학생 + 사실</b><p>환경오염 예방교육 활동에 참여하여 활동지를 작성함. 환경오염의 중요성과 예방 방안에 대한 자신의 생각을 글로 작성함.</p></div>
+  <div class="lad top"><span class="lv">1순위</span><b>학생 + 평가</b><p>활동지를 작성하며 환경오염 예방 방안으로 ~를 제시함. 환경 교과에서 배운 내용과 연계하여 '○○을 활용한 환경오염 해결방안'을 발표하는 등 배운 내용을 실천으로 옮기려는 시민의식과 공동체의식을 함양함.</p></div>
+  <p class="hint">평가 문장은 그 앞에 이 학생만의 사실이 있을 때만 힘을 가짐. 근거 없는 평가는 기록 전체의 신뢰를 떨어뜨림. 아래 카드로 직접 1순위 문장을 만들어 봄.</p>
+ </div>
+ <div class="chips" id="rwFilter"></div>
+ <div class="cards" id="rwCards"></div>
+</section>
+
+<section class="step" id="s-patterns">
+ <div class="head"><h2>영역별 문장 패턴과 잘 쓴 예시</h2><p>빈칸에 우리 학생의 장면을 넣으면 문단의 뼈대가 됩니다. 예시 문단은 문체와 밀도를 참고하는 용도입니다.</p></div>
+ <div class="chips" id="ptArea"></div>
+ <div class="cols">
+  <div class="panel">
+   <h3 id="ptTitle"></h3>
+   <div class="pat" id="ptPattern"></div>
+   <div class="row"><button id="ptCopy">패턴 복사</button><span class="hint" id="ptLen" style="margin:0"></span></div>
+   <div id="ptSubjBox"><label for="ptSubj">교과</label><select id="ptSubj"></select><p class="hint" id="ptLens"></p></div>
+   <h3 style="margin-top:18px">잘 쓴 예시</h3>
+   <div class="ex" id="ptEx"></div>
+   <p class="hint">예시 학생과 활동은 모두 가상임.</p>
+  </div>
+  <div class="panel">
+   <h3>관찰을 문장으로 바꾸는 표현</h3>
+   <div class="bank" id="bank"></div>
+   <h3 style="margin-top:18px">이렇게 바꿔 쓰기</h3>
+   <div class="scroll"><table><thead><tr><th>자주 쓰는 표현</th><th>대신 쓸 것</th></tr></thead><tbody id="swap"></tbody></table></div>
+   <h3 style="margin-top:18px">학종 3역량과 관찰 장면</h3>
+   <div class="scroll"><table><thead><tr><th>역량</th><th>평가요소</th><th>기록에서 보이는 장면</th></tr></thead><tbody id="comp"></tbody></table></div>
+   <p class="hint">근거가 있는 장면만 역량과 연결함. 역량 이름을 문장에 직접 쓰지 않음.</p>
+  </div>
+ </div>
+ <h3 class="sub3">학교 연수(12.3.)에서 정리한 기록의 뼈대</h3>
+ <div class="frames">
+  <div><b>세 가지 맥락</b><ul><li><em>사고</em> 수업 개념에서 생긴 '왜?'라는 질문</li><li><em>탐구</em> 질문을 풀기 위해 직접 한 조사, 실험, 제작</li><li><em>성장</em> 결론 뒤의 성찰과 후속 탐구, 피드백 전후 변화</li></ul></div>
+  <div><b>구체화 · 개별화 · 성장 총평</b><ul><li><em>구체화</em> 수업에서 무엇을 배웠나 (성취기준)</li><li><em>개별화</em> 그 안에서 이 학생은 무엇을 했나</li><li><em>성장 총평</em> 그래서 어떻게 성장했나 (드러난 역량)</li></ul></div>
+  <div><b>창체 · 행특의 순서</b><ul><li><em>일화</em> 구체적인 장면 하나</li><li><em>행동</em> 그 장면에서 학생이 한 행동</li><li><em>역량</em> 행동으로 드러난 역량</li></ul><p class="hint" style="margin:6px 0 0">행특은 '대입 추천서'로 읽힘.</p></div>
+ </div>
+ <div class="cols" style="margin-top:16px">
+  <div class="panel">
+   <h3>기록 전 셀프 체크리스트 6</h3>
+   <ol class="self"><li>수업에서 출발했나? (배운 개념에서 생긴 질문)</li><li>이 학생만의 행동인가? (직책, 행사명 대신 직접 보고 설계하고 실행한 행동)</li><li>과정이 이어지는가? (동기, 과정, 결과, 후속 탐구)</li><li>연계성이 보이는가? (과목, 영역, 학년, 교사 기록이 같은 관심으로)</li><li>역량으로 맺었나? (문장에 녹아 있게)</li><li>근거 없는 칭찬은 없나? ('적극적, 인상적'마다 관찰 사실이 있는가)</li></ol>
+  </div>
+  <div class="panel">
+   <h3>대입(학종)에 제공되는 범위</h3>
+   <div class="scroll"><table><thead><tr><th>항목</th><th>제공</th><th>비고</th></tr></thead><tbody>
+    <tr><td>창의적 체험활동</td><td>3학년 1학기</td><td>자율동아리, 개인 봉사 실적 미반영. 소논문, 청소년단체, 봉사 특기사항 미기재</td></tr>
+    <tr><td>교과 학습발달상황, 세특</td><td>3학년 1학기</td><td>영재·발명교육 실적 미반영. 방과후학교 활동 미기재</td></tr>
+    <tr><td>행동특성 및 종합의견</td><td>1·2학년</td><td>-</td></tr>
+    <tr><td>수상, 자격증, 진로희망, 독서활동상황</td><td>미반영</td><td>독서 내용은 다른 영역에 기재 가능</td></tr>
+   </tbody></table></div>
+   <p class="hint">블라인드: 학교명, 성명 등 인적사항과 고교명이 들어간 프로그램명은 가려서 제공됨.</p>
+  </div>
+ </div>
+</section>
+
+<section class="step" id="s-student">
+ <div class="head"><h2>학생은 5분 쓰고, 교사는 모아서 본다</h2><p>왼쪽은 학생이 활동 직후 쓰는 자기평가 앱입니다. 문장 틀과 실시간 안내 덕분에 "재미있었다"로 끝나지 않습니다. 제출하면 오른쪽 교사 화면에 학생별로 쌓입니다.</p></div>
+ <div class="app">
+  <form class="phone" id="sForm" autocomplete="off">
+   <div class="bar"><span>9:41</span><span>활동 기록지</span></div>
+   <h3>오늘 활동 돌아보기</h3>
+   <p class="sub">느낀 점보다 내가 실제로 한 일을 써요.</p>
+   <label for="sWho">이름</label><select id="sWho"></select>
+   <label for="sArea">영역</label><select id="sArea"></select>
+   <label for="sAct">활동명</label><input type="text" id="sAct" value="인공지능 분류 모델 실습">
+   <label>내 역할</label><div class="roles" id="sRoles"></div>
+   <label for="sDid">내가 한 일</label><textarea id="sDid" placeholder="나는 ___을 하기 위해 ___ 방법을 사용했다."></textarea><div class="coach" id="cDid"></div>
+   <label for="sHard">어려웠던 점과 해결 방법</label><textarea id="sHard" placeholder="처음에 ___ 문제가 생겨서 ___(으)로 바꿨다."></textarea><div class="coach" id="cHard"></div>
+   <label for="sChg">달라진 점</label><textarea id="sChg" placeholder="전에는 ___라고 생각했는데, 지금은 ___."></textarea><div class="coach" id="cChg"></div>
+   <div class="row"><button class="pri" type="submit" style="flex:1">제출하기</button><button type="button" id="sFill">예시로 채우기</button></div>
+   <div class="sent" id="sMsg" aria-live="polite"></div>
+  </form>
+  <div>
+   <h3>교사 화면: 학생별 모아보기</h3>
+   <div id="tList"></div>
+   <p class="hint">예시 학생 4명과 응답은 가상임.</p>
+   <a class="cta" href="build.html"><b>우리 학교 자기평가 앱 만들기 →</b><span>구글 시트와 앱스 스크립트로 이 앱을 직접 만듭니다. 학번·이름·비밀번호 로그인, 교사 화면, AI 초안 프롬프트까지 포함함.</span></a>
+  </div>
+ </div>
+</section>
+
+<section class="step" id="s-draft">
+ <div class="head"><h2>학생 자료로 AI 초안 프롬프트 만들기</h2><p>학생을 고르고, 쓸 자기평가를 고르고, 교사 관찰을 한두 줄 보태면 좋은 기록의 조건과 패턴, 예시 문체까지 담긴 프롬프트가 완성됩니다. 평소 쓰는 AI에 붙여넣으세요.</p></div>
+ <div class="cols">
+  <div class="panel">
+   <div class="seg" role="group" aria-label="모드"><button id="mDraft" aria-pressed="true">새 초안 받기</button><button id="mPolish" aria-pressed="false">내 문장 다듬기</button></div>
+   <label for="dWho">학생</label><select id="dWho"></select>
+   <label for="dArea">기록 영역</label>
+   <select id="dArea"><option value="subject">과목별 세부능력 및 특기사항 (500자)</option><option value="club">창체 동아리활동 특기사항 (500자)</option><option value="career">창체 진로활동 특기사항 (500자)</option><option value="auto">창체 자율·자치활동 특기사항 (500자)</option><option value="beh">행동특성 및 종합의견 (300자)</option></select>
+   <div id="dSubjBox"><label for="dSubj">교과</label><select id="dSubj"></select>
+   <label for="dStd">관련 성취기준 (선택, 학교 평가계획의 문장으로 바꿔 넣기)</label><input type="text" id="dStd"><p class="hint" id="dCommon"></p></div>
+   <label>쓸 자기평가</label><div id="dEntries"></div>
+   <label for="dObs">교사 관찰 (한 줄에 하나, 날짜와 장면이면 가장 좋음)</label><textarea id="dObs" rows="4"></textarea>
+   <div id="dMineBox" style="display:none"><label for="dMine">내가 쓴 초안</label><textarea id="dMine" rows="6"></textarea><div class="bytes" id="dBytes"></div><h3 style="margin-top:14px">자동 점검</h3><ul class="chk" id="dCheck"></ul><p class="hint">단순 규칙으로 찾은 것임. 최종 판단은 교사가 함.</p><h3 style="margin-top:14px">셀프 체크 (교사 판단)</h3><div class="selfchk" id="dSelf"></div></div>
+  </div>
+  <div class="panel">
+   <h3 id="pTitle">완성된 프롬프트</h3>
+   <pre class="out" id="pOut"></pre>
+   <div class="row"><button class="pri" id="pCopy">프롬프트 복사</button><span class="hint" style="margin:0">이름은 프롬프트에 들어가지 않음</span></div>
+   <div class="privacy"><b>AI에 붙여넣기 전</b><span>학교에서 허용한 AI를 쓰고, 대화가 모델 학습에 쓰이지 않도록 설정함 (Claude: 설정 > 개인정보 보호에서 모델 개선 항목 끄기). 이름, 학번, 반·번호, 학교명은 넣지 않고, 작업이 끝나면 대화를 삭제함.</span></div>
+   <details class="res"><summary>이 프롬프트로 받은 결과 예시 (김하준, 정보)</summary><div id="pRes"></div></details>
+  </div>
+ </div>
+</section>
+
+<div class="pager" id="pager"></div>
+</div>
+</main>
+
+<footer><div class="wrap">예시 학생, 활동, 문장은 모두 가상임. AI 초안은 교사가 관찰과 대조해 고쳐 쓴 뒤 입력하며, 학생 자기평가 문장을 그대로 옮기지 않음. 입력한 내용은 이 페이지 밖으로 전송되거나 저장되지 않음.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS=['rewrite','patterns','student','draft'];
+const NAMES=['고쳐 쓰기','문장 패턴과 예시','학생 자기평가 앱','AI 초안 만들기'];
+const copy=(text,btn)=>{const old=btn.textContent;const done=m=>{btn.textContent=m;setTimeout(()=>btn.textContent=old,1600)};
+ try{navigator.clipboard.writeText(text).then(()=>done('복사됨'),()=>done('직접 선택해 복사하세요'))}catch(e){done('직접 선택해 복사하세요')}};
+const bytes=t=>{let n=0;for(const ch of t.replace(/\r\n/g,'\n'))n+=ch==='\n'?2:ch.charCodeAt(0)>127?3:1;return n};
+
+/* ---------- data ---------- */
+const P=['장면으로','과정으로','변화로','교과의 말로','이 학생만의 것으로'];
+const RW=[
+ ['교과','정보','인공지능에 관심이 많고 프로그래밍 실력이 뛰어남.','지도학습 분류 실습에서 훈련 데이터의 정확도는 높지만 새로운 데이터에서는 성능이 떨어지는 현상을 발견하고, 데이터를 훈련용과 검증용으로 나누어 모델의 복잡도를 바꿔 가며 비교해 과적합의 원인을 설명함.',0,'"관심이 많고", "뛰어남"을 지우고 그 판단을 낳은 장면을 그대로 씀.'],
+ ['교과','공통국어','토론 수업에 적극적으로 참여하여 논리적인 말하기 능력이 우수함.','청소년 SNS 사용 시간 제한을 주제로 한 찬반 토론에서 상대측 통계 자료의 조사 대상과 시기가 논제와 맞지 않는다는 점을 짚어 근거의 타당성을 반박하고, 반론을 받아들여 자기 측 주장의 적용 범위를 좁혀 다시 제시함.',3,'국어가 기르는 사고(근거의 타당성 평가)를 학생의 행동 속에 녹임.'],
+ ['교과','공통수학','수학적 사고력이 뛰어나 어려운 문제도 끝까지 해결함.','제한된 범위에서 이차함수의 최댓값을 구하는 문제에서 처음에는 값을 하나씩 대입해 비교하다가, 꼭짓점이 범위 안에 있는지에 따라 경우를 나누는 방법으로 바꾸어 풀이를 일반화하고 그래프로 모둠원에게 설명함.',1,'풀이 전략을 바꾼 순간이 수학 세특의 가장 좋은 소재임.'],
+ ['교과','통합과학','실험에 성실하게 참여하고 보고서를 잘 작성함.','산과 염기의 중화 반응 실험에서 지시약의 색이 변하는 시점이 모둠마다 다르게 기록되자, 떨어뜨리는 속도와 색 판정 기준을 통일하자고 제안해 측정 편차를 줄이고 오차의 원인을 보고서에 근거와 함께 정리함.',1,'무엇이 막혔고 어떻게 풀었는지가 보이면 "성실함"은 쓰지 않아도 드러남.'],
+ ['교과','통합사회','사회 문제에 관심이 많고 발표를 잘함.','지역 인구 감소를 주제로 한 탐구에서 처음에는 청년 유출 하나로 원인을 설명했으나, 일자리와 교통 통계를 추가로 확인한 뒤 여러 요인이 겹친 결과로 주장을 수정하고 자료마다 작성 시점과 관점이 다르다는 점을 함께 발표함.',2,'처음 주장과 수정한 주장이 대비되면 성장이 저절로 보임.'],
+ ['교과','공통영어','영어 실력이 우수하고 발표를 자신감 있게 함.','학교를 처음 방문하는 외국인 손님에게 우리 학교를 소개하는 영상 대본을 쓰며, 듣는 사람이 한국 학교 생활을 모른다는 점을 고려해 행사 설명에 예시를 더하고 친구 피드백을 반영해 어려운 어휘를 쉬운 표현으로 바꿈.',3,'"자신감"은 평가어. 청중을 고려해 표현을 고른 장면이 영어 교과의 말임.'],
+ ['교과','물리학 (진로 선택)','진로와 연계하여 심화 탐구를 수행하는 등 학업 역량이 뛰어남.','운동량 보존 단원에서 수레 충돌 실험 영상을 프레임 단위로 분석해 속도를 구하던 중, 계산값과 측정값의 차이가 생기는 이유를 마찰과 충격량 개념으로 설명하고 오차 범위를 함께 제시함.',3,'"진로와 연계한 심화 탐구" 같은 상투어 대신, 수업 안에서 이 학생이 한 탐구를 교과 개념으로 씀.'],
+ ['교과','정보','처음엔 정확도만 높으면 좋은 모델이라고 생각했는데 새 데이터에서도 잘 맞혀야 한다는 걸 알았다고 함.','정확도뿐 아니라 새로운 데이터에 대한 일반화 성능이 모델 평가의 기준이 된다는 점을 스스로 정리함.',4,'학생의 말을 옮기지 않고, 교사가 확인한 깨달음을 관찰자 문장으로 바꿈.'],
+ ['창체','동아리','AI 동아리 활동에 성실히 참여하며 다양한 프로젝트를 수행함.','(AI탐구반) 급식 잔반 사진을 분류하는 모델을 만드는 프로젝트에서 데이터 정리를 맡아, 조명과 각도가 제각각인 사진 때문에 정확도가 낮아지자 촬영 기준을 정해 데이터를 다시 모으자고 제안하고 종류별 사진 수를 맞추는 절차를 만듦.',4,'"다양한 프로젝트" 대신 대표 활동 하나에서 이 학생이 한 기여를 깊게 씀.'],
+ ['창체','진로활동','컴퓨터공학과 진학을 희망하며 관련 분야를 열심히 탐색함.','관심 분야인 소프트웨어 개발 직무를 탐색하며 현직자 인터뷰 자료를 조사해 실제 업무에서 협업과 코드 검토가 차지하는 비중이 크다는 점을 알고, 이후 모둠 프로젝트에서 역할 분담표와 점검 일정을 직접 운영해 봄.',2,'학과명 대신 관심 분야로 쓰고, 탐색 뒤에 실제로 해 본 것을 이어 씀. 진로희망분야는 대입 미반영.'],
+ ['창체','자율·자치','학급 임원으로서 리더십을 발휘하여 학급을 잘 이끎.','학급 자치회의에서 휴대폰 보관 규칙을 정할 때 찬반 의견과 이유를 표로 정리해 공유하고, 2주 동안 시범 운영한 뒤 설문 결과를 반영해 규칙을 수정하는 절차를 제안함.',1,'"리더십" 대신 이끈 과정(정리, 시범 운영, 수정)을 씀.'],
+ ['행발','관계','성격이 밝고 친구들과 잘 지냄.','모둠 활동에서 의견이 갈릴 때 각자의 이유를 정리해 다시 전달하며 합의를 이끄는 모습이 여러 교과에서 관찰됨.',0,'성격 묘사 대신 관계 속 행동 장면 하나로 증명함.'],
+ ['행발','공동체','책임감이 강하고 성실함.','환경부장으로서 분리수거함이 자주 넘치는 문제를 보고 요일별 담당표를 만들어 게시하고, 매주 금요일 상태를 점검해 학급의 정리 습관을 바꿈.',0,'책임감이라는 단어 없이 책임감이 보이는 문장.'],
+ ['행발','변화','수업 태도가 좋지 않았으나 점점 나아짐.','1학기에는 수업 중 엎드려 있는 일이 잦아 세 차례 상담을 받았으나, 2학기에는 수업 전에 그날 배울 내용을 미리 훑어보는 습관을 스스로 정해 지키며 모둠 활동에서 질문을 먼저 꺼내는 모습을 보임.',2,'부정적 특성은 언제, 무엇이었는지 사실로 쓰고 이후의 변화를 함께 씀 (누가기록 근거).']
+];
+const LENS={'공통국어':'텍스트 해석과 논증의 근거, 표현 전략의 선택, 독자를 고려한 고쳐쓰기','공통수학':'풀이 전략의 선택과 전환, 오류 분석, 수학적 표현과 일반화','공통영어':'의사소통 상황과 청중을 고려한 표현 선택, 오류 수정, 협력적 상호작용','한국사':'사료의 출처와 관점 비교, 시대 맥락 속 해석, 근거 기반 역사적 판단','통합사회':'자료의 출처와 관점 비교, 근거 기반 주장, 쟁점에 대한 가치 판단 과정','통합과학':'가설과 변인 설정, 측정과 자료 해석, 결과의 한계 인식','정보':'문제 분해와 추상화, 알고리즘과 데이터 구조 설계, 인공지능 모델의 학습과 평가','과학 선택과목':'개념을 실험과 모델로 검증, 오차 분석, 이론값과 측정값의 비교','사회 선택과목':'개념을 실제 사례에 적용, 다양한 관점의 비교, 근거 기반 판단','체육과 예술':'기능 향상 과정(전후 비교), 표현 의도와 선택, 협력과 감상의 근거'};
+const COMMON_SUBJ=['공통국어','공통수학','공통영어','한국사','통합사회','통합과학'];
+const EX={
+ '정보':'인공지능 단원의 지도학습 분류 실습에서 손글씨 숫자 데이터로 모델을 학습시키던 중, 훈련 데이터의 정확도는 높지만 새로운 데이터에서는 성능이 크게 떨어지는 현상을 발견함. 데이터를 훈련용과 검증용으로 나누고 모델의 복잡도를 단계별로 바꿔 가며 두 정확도의 변화를 그래프로 비교해 과적합이 일어나는 지점을 찾아냄. 모둠 발표에서 정확도만으로 모델을 평가하면 생기는 문제를 검증 결과와 함께 설명하였으며, 새로운 데이터에 대한 일반화 성능이 모델 평가의 기준이 된다는 점을 스스로 정리함. 이후 데이터의 양과 다양성이 성능에 미치는 영향에 의문을 갖고 학습 데이터 수를 달리한 추가 실험을 설계함.',
+ '통합과학':'산과 염기의 중화 반응 실험에서 측정을 맡아, 지시약의 색이 변하는 시점이 모둠마다 다르게 기록되자 떨어뜨리는 속도와 색 판정 기준을 통일하자고 제안해 측정 편차를 줄임. 반복 측정한 결과를 표로 정리하던 중 이론값과의 차이가 일정한 방향으로 나타난다는 점에 주목하고, 용액의 농도 오차와 눈금 읽기 방식을 원인으로 제시함. 결과 보고서에 오차의 원인과 개선 방법을 근거와 함께 적어 실험 결과를 해석하는 기준을 분명히 함.',
+ '공통국어':'청소년 SNS 사용 시간 제한을 주제로 한 찬반 토론에서 반대측 입론을 맡아, 상대측이 제시한 통계 자료의 조사 대상과 시기가 논제와 맞지 않는다는 점을 짚어 근거의 타당성을 반박함. 상대의 반론 가운데 수면 시간 자료가 타당하다는 점을 받아들여 자기 측 주장의 적용 범위를 좁혀 다시 제시하는 등 논증을 유연하게 조정함. 토론 후 쓴 성찰문에서 주장보다 근거의 신뢰성을 먼저 따져야 한다는 점을 자신의 토론 장면을 예로 들어 정리함.',
+ '공통수학':'제한된 범위에서 이차함수의 최댓값과 최솟값을 구하는 문제에서 처음에는 범위 안의 값을 하나씩 대입해 비교하다가, 계산이 길어지자 꼭짓점이 범위 안에 있는지에 따라 경우를 나누는 방법으로 바꾸어 풀이를 일반화함. 경우마다 그래프를 그려 모둠원에게 설명하였으며, 범위의 끝값을 빠뜨린 친구의 풀이에서 오류의 원인을 찾아 함께 고침. 이 과정을 바탕으로 식의 계산보다 그래프의 모양을 먼저 살피는 자신만의 풀이 순서를 정리함.',
+ '통합사회':'지역 인구 감소를 주제로 한 모둠 탐구에서 통계 자료와 지역 언론 기사를 함께 찾아, 같은 현상을 두고 자료마다 강조하는 원인이 다르다는 점을 표로 비교함. 처음에는 청년 유출 하나로 원인을 설명했으나 일자리와 교통 통계를 추가로 확인한 뒤 여러 요인이 겹친 결과로 주장을 수정해 발표함. 질의응답에서 자료의 작성 시점과 출처를 근거로 들어 답하며, 정책 대안마다 이익을 보는 집단이 다르다는 점을 함께 제시함.'
+};
+const AREAS={
+ subject:{name:'과목별 세특',full:'과목별 세부능력 및 특기사항',len:'과목별 500자 이내 (공통과목은 1·2학기 합산 500자), 목표 420~480자',
+  pattern:'<em>[활동 맥락]</em>에서 <em>[구체적 행동]</em>함. <em>[어려움]</em>이 생기자 <em>[해결 방법]</em>으로 <em>[결과]</em>함. <em>[이 학생만의 선택이나 역할]</em>. 이 과정에서 <em>[교과 개념에 대한 이해와 변화]</em>를 보임.',
+  plain:'[활동 맥락]에서 [구체적 행동]함. [어려움]이 생기자 [해결 방법]으로 [결과]함. [이 학생만의 선택이나 역할]. 이 과정에서 [교과 개념에 대한 이해와 변화]를 보임.'},
+ club:{name:'동아리',full:'창의적 체험활동 동아리활동 특기사항',len:'500자 이내 (자율동아리 대입 미반영, 소논문 기재 금지)',
+  pattern:'(<em>[동아리명]</em>) <em>[대표 활동 1문장]</em>에서 <em>[맡은 역할]</em>을 맡아 <em>[판단과 행동]</em>함. <em>[문제 발견과 개선]</em>. <em>[동아리에 준 영향]</em>. <em>[관심의 확장]</em>.',
+  plain:'([동아리명]) [대표 활동 1문장]에서 [맡은 역할]을 맡아 [판단과 행동]함. [문제 발견과 개선]. [동아리에 준 영향]. [관심의 확장].',
+  ex:'(AI탐구반) 급식 잔반 사진을 분류하는 인공지능 모델을 만드는 프로젝트에서 데이터 정리를 맡음. 조명과 촬영 각도가 제각각인 사진이 섞여 정확도가 낮아지자 촬영 기준을 정해 데이터를 다시 모으자고 제안하고, 종류별 사진 수를 맞추는 절차를 만들어 모델의 정확도를 높임. 중간 발표에서 데이터 수집 과정의 시행착오를 공유하며 좋은 모델은 좋은 데이터에서 시작된다는 점을 부원들과 나누었고, 이후 데이터에 담긴 편향 문제로 관심을 넓혀 관련 사례를 조사함.'},
+ career:{name:'진로활동',full:'창의적 체험활동 진로활동 특기사항',len:'500자 이내 (진로희망분야는 대입 미반영)',
+  pattern:'<em>[탐색 활동]</em>에서 <em>[관심 분야]</em>를 <em>[조사나 체험 방법]</em>으로 알아봄. <em>[새로 알게 된 점]</em>. 이를 바탕으로 <em>[실제로 해 본 것]</em>. <em>[진로에 대한 생각의 변화]</em>.',
+  plain:'[탐색 활동]에서 [관심 분야]를 [조사나 체험 방법]으로 알아봄. [새로 알게 된 점]. 이를 바탕으로 [실제로 해 본 것]. [진로에 대한 생각의 변화].',
+  ex:'진로 탐색 주간에 관심 분야인 소프트웨어 개발 직무를 탐색하며 현직자 인터뷰 자료와 직무 소개 자료를 비교해, 실제 업무에서 혼자 코드를 작성하는 시간보다 협업과 코드 검토에 들이는 시간이 많다는 점을 알게 됨. 이를 바탕으로 정보 교과 모둠 프로젝트에서 역할 분담표와 주간 점검 일정을 직접 만들어 운영하며 협업 과정을 경험함. 활동을 마치며 기술 역량뿐 아니라 다른 사람의 의견을 듣고 조율하는 능력이 직무에 필요하다는 점을 자신의 경험과 연결해 정리하는 등 진로에 대한 관점이 구체화됨.'},
+ auto:{name:'자율·자치',full:'창의적 체험활동 자율·자치활동 특기사항',len:'500자 이내',
+  pattern:'(<em>[활동명이나 역할]</em>) <em>[공동체 문제]</em>를 보고 <em>[제안이나 실행]</em>함. <em>[의견 수렴과 조정 과정]</em>. <em>[결과와 공동체에 준 영향]</em>.',
+  plain:'([활동명이나 역할]) [공동체 문제]를 보고 [제안이나 실행]함. [의견 수렴과 조정 과정]. [결과와 공동체에 준 영향].',
+  ex:'(학급 자치회) 쉬는 시간 휴대폰 사용으로 수업 시작이 늦어지는 문제를 학급 회의 안건으로 제안함. 찬반 의견과 그 이유를 표로 정리해 공유하고, 수업 시작 5분 전 보관이라는 절충안을 마련해 2주 동안 시범 운영함. 시범 운영 뒤 설문 결과를 바탕으로 예외 상황에 대한 규칙을 보완하는 절차를 제안하여, 학급 구성원이 함께 정한 규칙을 스스로 지키는 분위기를 만드는 데 기여함.'},
+ beh:{name:'행동특성',full:'행동특성 및 종합의견',len:'300자 이내 (목표 260~290자)',
+  pattern:'<em>[구체적 일화 1]</em>에서 <em>[학생의 행동]</em>함. <em>[다른 영역의 일화 2]</em>에서 <em>[학생의 행동]</em>함. <em>[두 장면으로 드러난 역량과 인성, 1년 사이의 변화]</em>.',
+  plain:'[구체적 일화 1]에서 [학생의 행동]함. [다른 영역의 일화 2]에서 [학생의 행동]함. [두 장면으로 드러난 역량과 인성, 1년 사이의 변화].',
+  ex:'앞에 나서는 편은 아니나 맡은 일은 끝까지 확인하는 책임감이 있음. 환경부장으로서 분리수거함이 자주 넘치는 문제를 보고 요일별 담당표를 만들어 게시하고 매주 상태를 점검해 학급의 정리 습관을 바꿈. 모둠 활동에서 의견이 갈릴 때 각자의 이유를 정리해 다시 전달하며 합의를 이끄는 모습이 여러 교과에서 관찰됨. 2학기 학급 회의에서 처음으로 직접 안건을 제안하는 등 자기 의견을 표현하는 데 자신감이 생김.'}
+};
+const BANK=[['문제를 발견할 때','~점을 발견함, ~에 의문을 제기함, 원인을 찾아냄, ~가 반복된다는 점에 주목함'],['탐구하고 해결할 때','~와 비교함, 단계별로 추적함, 구조를 바꿈, 절차를 제안함, 다시 설계함, 조건을 바꿔 시험함'],['소통하고 협력할 때','근거를 들어 설명함, 의견을 정리해 전달함, 역할을 조정함, 피드백을 반영해 수정함'],['성찰하고 성장할 때','스스로 정리함, ~하게 됨, 관점이 넓어짐, 이후 ~에 적용함, ~의 기준을 세움']];
+const SWAP=[['적극적으로 참여함','무엇을 했는지 한 장면 (질문함, 제안함, 시연함)'],['뛰어남, 탁월함, 우수함','그 판단을 낳은 결과 장면'],['성실함','반복된 행동과 기간 (3주간 매일 기록함)'],['진로와 연계하여 심화 탐구함','수업에서 다룬 개념으로 무엇을 어떻게 탐구했는지'],['논문 수준의 탐구 보고서를 작성함','탐구 질문과 방법, 알게 된 점 (소논문 기재 금지)'],['○○학과 진학을 위해 노력함','학과명 없이 관심 분야와 실제로 해 본 것'],['학생은 ~라고 함','교사가 확인한 깨달음을 관찰자 문장으로'],['리더십을 발휘함','이끈 구체적 장면 (역할을 나누고 진행 상황을 점검함)'],['○○부장(기간)으로 활동함','그 직책에서 직접 본 문제와 스스로 설계한 해결 방법'],['~을 조사함, ~을 인지함','학생의 행동 동사 (비교함, 측정함, 다시 설계함, 제안함)'],['~해야 한다는 다짐을 함','실제로 옮긴 실천이나 후속 탐구']];
+const COMP=[['학업역량','학업성취도, 학업태도, 탐구력','질문을 만들고 끝까지 파고든 장면, 오류를 찾아 고친 장면'],['진로역량','관련 교과 이수 노력, 교과 성취, 진로 탐색 활동과 경험','관심 분야를 수업 개념으로 탐구하고 실제로 해 본 장면'],['공동체역량','협업과 소통, 나눔과 배려, 성실성과 규칙 준수, 리더십','의견을 조정하고 역할을 나누고 규칙을 지키게 만든 장면']];
+
+/* students */
+const ROSTER=[{id:'10101',name:'김하준'},{id:'10102',name:'이서윤'},{id:'10103',name:'박지민'},{id:'10104',name:'최도윤'}];
+const ENT={
+ '10101':[{area:'정보',act:'인공지능 분류 모델 실습',roles:'제작·코딩, 테스트·점검',did:'손글씨 숫자를 분류하는 모델을 만들기 위해 데이터를 훈련용과 검증용으로 나누고 모델의 복잡도를 바꿔 가며 정확도를 비교했다.',hard:'처음에 훈련 데이터에서는 정확도가 높은데 새 데이터에서는 자꾸 틀리는 문제가 생겨서, 검증 정확도가 떨어지기 시작하는 지점을 그래프로 찾아 복잡도를 줄였다.',chg:'처음에는 정확도만 높으면 좋은 모델이라고 생각했는데, 새 데이터에서도 잘 맞혀야 좋은 모델이라는 것을 알았다.'},
+  {area:'통합과학',act:'중화 반응 실험',roles:'자료 조사, 기록',did:'지시약마다 색이 바뀌는 범위를 조사해서 모둠 기록지에 정리했다.',hard:'자료마다 범위가 조금씩 달라서 교과서 값과 비교해 공통된 범위를 골랐다.',chg:'자료를 하나만 믿으면 안 된다는 것을 알았다.'}],
+ '10102':[{area:'정보',act:'인공지능 분류 모델 실습',roles:'모둠장, 발표',did:'모둠원 역할을 나누고 매 시간 실험 결과를 기록표에 정리했다.',hard:'두 친구가 모델 설정을 두고 의견이 달라서 각자 이유를 말하게 하고, 두 설정을 모두 시험해 본 다음 검증 정확도가 높은 쪽으로 정했다.',chg:'의견이 다를 때 바로 정하지 않고 시험해 보는 것이 낫다는 것을 알았다.'},
+  {area:'자율·자치활동',act:'학급 휴대폰 보관 규칙 정하기',roles:'모둠장',did:'쉬는 시간 휴대폰 때문에 수업 시작이 늦어져서 학급 회의 안건으로 냈다.',hard:'찬반 의견이 팽팽해서 이유를 표로 정리해 공유하고, 수업 5분 전에 보관하는 절충안을 2주 동안 시범 운영했다.',chg:'규칙은 정하는 것보다 모두가 납득하게 만드는 과정이 더 중요하다는 것을 느꼈다.'}],
+ '10103':[{area:'통합과학',act:'중화 반응 실험',roles:'측정·실험, 기록',did:'지시약을 넣고 염기 용액을 한 방울씩 떨어뜨리며 색이 바뀌는 시점의 부피를 세 번 측정했다.',hard:'모둠마다 색이 바뀌는 시점이 달라서 떨어뜨리는 속도와 색 판정 기준을 똑같이 맞추자고 제안했다.',chg:'실험은 결과보다 측정 방법을 똑같이 하는 것이 중요하다는 것을 알았다.'},
+  {area:'동아리',act:'AI탐구반 잔반 분류 프로젝트',roles:'자료 조사, 테스트·점검',did:'잔반 사진을 종류별로 나누고 사진 수를 세어 정리했다.',hard:'사진마다 조명과 각도가 달라서 정확도가 낮게 나와, 촬영 기준을 정해 다시 찍자고 제안했다.',chg:'좋은 모델은 좋은 데이터에서 시작된다는 것을 알게 되었다.'}],
+ '10104':[{area:'공통국어',act:'SNS 사용 시간 찬반 토론',roles:'기록',did:'토론 내용을 정리했다.',hard:'없었다.',chg:'재미있었다.'}]
+};
+const MEMO={'10101':'9/15 훈련 정확도와 검증 정확도의 차이를 스스로 발견하고 원인을 질문함\n9/22 복잡도를 단계별로 바꿔 가며 그래프로 비교해 과적합 지점을 찾음\n모둠 발표에서 정확도만으로 평가하면 생기는 문제를 설명함','10102':'9/22 모델 설정을 두고 갈린 두 모둠원에게 이유를 말하게 하고 두 설정을 모두 시험하도록 진행함\n10월 학급 회의에서 휴대폰 보관 절충안을 제안하고 시범 운영 결과를 공유함','10103':'10/6 측정 편차를 보고 떨어뜨리는 속도와 색 판정 기준을 통일하자고 제안함\n10/27 동아리 중간 발표에서 데이터 촬영 기준을 정한 과정을 공유함','10104':'10/20 토론에서 기록 담당. 양측 근거를 쟁점별로 나눠 적는 모습을 봄 (자기평가 보강 필요)'};
+const fresh=new Set();
+
+/* ---------- nav ---------- */
+const show=()=>{let h=location.hash.slice(1);if(!STEPS.includes(h))h='rewrite';
+ STEPS.forEach(s=>$('#s-'+s).classList.toggle('on',s===h));
+ document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const cur=document.querySelector('#nav a[aria-current]');if(cur){const n=$('#nav');try{n.scrollTo({left:cur.offsetLeft-n.offsetLeft-8,behavior:'smooth'})}catch(e){}}
+ const i=STEPS.indexOf(h);
+ $('#pager').innerHTML=(i>0?`<a href="#${STEPS[i-1]}">← ${NAMES[i-1]}</a>`:'<span></span>')+(i<STEPS.length-1?`<a href="#${STEPS[i+1]}">${NAMES[i+1]} →</a>`:'<span></span>');
+ if(h==='draft')renderDraft();};
+window.addEventListener('hashchange',show);
+
+/* ---------- 1. rewrite ---------- */
+let rwF='전체';
+const renderRw=()=>{
+ $('#rwFilter').innerHTML=['전체','교과','창체','행발'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===rwF}">${f}</button>`).join('');
+ $('#rwCards').innerHTML=RW.map((r,i)=>rwF!=='전체'&&r[0]!==rwF?'':`<div class="card" id="rw${i}"><div class="meta">${esc(r[0])} · ${esc(r[1])}</div><p class="weak">${esc(r[2])}</p><label for="rwt${i}" style="margin-top:0">내가 고쳐 쓴 문장</label><textarea id="rwt${i}" placeholder="장면, 과정, 변화가 보이게 고쳐 써 보세요"></textarea><div class="row"><button data-open="${i}">예시와 비교</button></div><div class="model"><p><span class="tag r">${P[r[4]]}</span>${esc(r[3])}</p><small>${esc(r[5])}</small></div></div>`).join('');
+};
+$('#rwFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;rwF=b.dataset.f;renderRw()});
+$('#rwCards').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const c=$('#rw'+b.dataset.open);c.classList.toggle('open');b.textContent=c.classList.contains('open')?'예시 닫기':'예시와 비교'});
+
+/* ---------- 2. patterns ---------- */
+let ptA='subject';
+const renderPt=()=>{
+ $('#ptArea').innerHTML=Object.entries(AREAS).map(([k,a])=>`<button class="chip" data-a="${k}" aria-pressed="${k===ptA}">${a.name}</button>`).join('');
+ const a=AREAS[ptA];$('#ptTitle').textContent=a.full+' 문단 구조';$('#ptPattern').innerHTML=a.pattern;$('#ptLen').textContent=a.len;
+ $('#ptSubjBox').style.display=ptA==='subject'?'':'none';
+ const s=$('#ptSubj').value;$('#ptLens').textContent='교과 렌즈: '+LENS[s];
+ $('#ptEx').textContent=ptA==='subject'?(EX[s]||'이 교과의 예시는 연수에서 함께 만들어 봅니다. 위의 교과 렌즈를 문단 구조의 [교과 개념] 자리에 넣어 보세요.'):a.ex;
+};
+$('#ptSubj').innerHTML=Object.keys(LENS).map(k=>`<option>${k}</option>`).join('');
+$('#ptSubj').onchange=renderPt;
+$('#ptArea').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;ptA=b.dataset.a;renderPt()});
+$('#ptCopy').onclick=e=>copy(AREAS[ptA].plain,e.target);
+$('#bank').innerHTML=BANK.map(b=>`<div><b>${b[0]}</b><span>${b[1]}</span></div>`).join('');
+$('#swap').innerHTML=SWAP.map(s=>`<tr><td class="x">${s[0]}</td><td>${s[1]}</td></tr>`).join('');
+$('#comp').innerHTML=COMP.map((c,i)=>`<tr><td><span class="kw ${['a','c','m'][i]}">${c[0]}</span></td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join('');
+
+/* ---------- 3. student app ---------- */
+const AREA_OPTS=['공통국어','공통수학','공통영어','한국사','통합사회','통합과학','정보','동아리','진로활동','자율·자치활동'];
+const ROLE_OPTS=['모둠장','자료 조사','제작·코딩','측정·실험','기록','디자인','발표','테스트·점검'];
+$('#sWho').innerHTML=ROSTER.map(s=>`<option value="${s.id}">${s.id} ${s.name}</option>`).join('');
+$('#sArea').innerHTML=AREA_OPTS.map(a=>`<option${a==='정보'?' selected':''}>${a}</option>`).join('');
+$('#sRoles').innerHTML=ROLE_OPTS.map(r=>`<button type="button" class="chip" aria-pressed="false">${r}</button>`).join('');
+$('#sRoles').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+const VERB=/만들|바꾸|바꿨|바꾼|측정|정리|찾|고치|고쳤|제안|비교|시험|조사|설계|실행|기록|나누|나눴|옮기|옮겼|분석|수정|발표|채취|점검|적었/;
+const PROC=/처음|그래서|때문|해결|다시|문제|안 돼|안돼|방법|대신|생겨/;
+const CHG=/전에는|이제|알게|알았|달라|생각했는데|할 수 있|깨달|느꼈/;
+const COACH={
+ did:t=>[['구체적 행동',VERB.test(t)],['방법',/(위해|하려고|으로|로 )/.test(t)],['충분한 길이',t.trim().length>=30]],
+ hard:t=>[['어려움',/문제|어려|안 돼|안돼|달라서|부족|복잡|막/.test(t)],['해결',/해서|바꿨|고쳤|정했|찾아|제안|줄이|맞추/.test(t)],['충분한 길이',t.trim().length>=30]],
+ chg:t=>[['전과 후',/전에는|처음에는|생각했는데|이제|지금은/.test(t)],['알게 된 것',CHG.test(t)],['충분한 길이',t.trim().length>=20]]};
+const TIP={did:'무엇을 하려고, 어떤 방법을 썼는지 써 보세요.',hard:'처음에 어떤 문제가 있었고, 그래서 무엇을 바꿨나요?',chg:'활동 전과 지금, 생각이나 할 수 있는 것이 어떻게 달라졌나요?'};
+const coach=k=>{const t=$('#s'+{did:'Did',hard:'Hard',chg:'Chg'}[k]).value;const r=COACH[k](t);const all=r.every(x=>x[1]);
+ $('#c'+{did:'Did',hard:'Hard',chg:'Chg'}[k]).innerHTML=r.map(([n,ok])=>`<i class="${ok?'on':''}">${n}</i>`).join('')+(all?'<small>좋아요. 선생님이 이 장면을 기록할 수 있어요.</small>':`<small>${TIP[k]}</small>`);return all};
+['did','hard','chg'].forEach(k=>$('#s'+{did:'Did',hard:'Hard',chg:'Chg'}[k]).addEventListener('input',()=>coach(k)));
+$('#sFill').onclick=()=>{$('#sWho').value='10104';$('#sArea').value='공통국어';$('#sAct').value='SNS 사용 시간 찬반 토론';
+ document.querySelectorAll('#sRoles .chip').forEach(b=>b.setAttribute('aria-pressed',b.textContent==='발표'));
+ $('#sDid').value='반대측 입론을 맡아 상대측이 쓸 근거를 예상하기 위해 통계 자료를 찾아 반박 카드를 만들었다.';
+ $('#sHard').value='처음에 상대측 통계가 우리 논제와 조사 대상이 달라서 그 점을 짚어 반박했는데, 우리 주장도 너무 넓다는 반론을 들어서 적용 범위를 좁혀 다시 말했다.';
+ $('#sChg').value='전에는 주장을 세게 말하면 이긴다고 생각했는데, 이제는 근거가 믿을 만한지부터 따져 보게 되었다.';
+ ['did','hard','chg'].forEach(coach)};
+$('#sForm').addEventListener('submit',e=>{e.preventDefault();
+ const v={area:$('#sArea').value,act:$('#sAct').value.trim(),roles:[...document.querySelectorAll('#sRoles .chip[aria-pressed=true]')].map(b=>b.textContent).join(', '),did:$('#sDid').value.trim(),hard:$('#sHard').value.trim(),chg:$('#sChg').value.trim()};
+ if(!v.act||!v.did||!v.hard||!v.chg){$('#sMsg').textContent='활동명과 세 칸을 모두 써 주세요.';return}
+ const id=$('#sWho').value;(ENT[id]=ENT[id]||[]).push(v);fresh.add(id+'|'+(ENT[id].length-1));
+ $('#sMsg').textContent='제출했어요. 오른쪽 교사 화면을 확인하세요.';
+ ['#sDid','#sHard','#sChg'].forEach(s=>$(s).value='');['did','hard','chg'].forEach(coach);renderTeacher(id)});
+const renderTeacher=open=>{
+ $('#tList').innerHTML=ROSTER.map(s=>{const es=ENT[s.id]||[];
+  return `<details class="stu"${s.id===open?' open':''}><summary>${s.id} ${esc(s.name)}<span>기록 ${es.length}건</span></summary><div class="body">${es.map((x,i)=>`<div class="ent${fresh.has(s.id+'|'+i)?' new':''}"><b>${esc(x.area)} · ${esc(x.act)}${x.roles?' · '+esc(x.roles):''}</b>한 일: ${esc(x.did)}<br>어려움·해결: ${esc(x.hard)}<br>달라진 점: ${esc(x.chg)}</div>`).join('')||'<p class="hint">아직 기록 없음</p>'}<div class="row"><button data-go="${s.id}">이 학생으로 초안 만들기</button></div></div></details>`}).join('');
+};
+$('#tList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;$('#dWho').value=b.dataset.go;draftStudent();location.hash='#draft'});
+
+/* ---------- 4. draft ---------- */
+let mode='draft';
+$('#dWho').innerHTML=ROSTER.map(s=>`<option value="${s.id}">${s.id} ${s.name}</option>`).join('');
+$('#dSubj').innerHTML=Object.keys(LENS).map(k=>`<option>${k}</option>`).join('');
+const STD={'정보':'인공지능 모델의 학습 과정을 이해하고, 데이터를 활용해 모델을 만들어 성능을 평가하고 개선한다.','통합과학':'산과 염기의 중화 반응을 실험으로 확인하고, 생활 속 사례에 적용하여 설명한다.','공통국어':'논증의 타당성과 근거의 신뢰성을 평가하며 토론에 참여한다.'};
+const autoPick=()=>{const a=$('#dArea').value,s=$('#dSubj').value;
+ const want={club:'동아리',career:'진로활동',auto:'자율·자치활동'}[a];
+ document.querySelectorAll('#dEntries input').forEach(c=>{const ar=c.dataset.area;c.checked=a==='beh'?true:want?ar===want:ar===s})};
+const draftStudent=()=>{const id=$('#dWho').value,es=ENT[id]||[];
+ const first=es.find(x=>LENS[x.area]);if(first&&$('#dArea').value==='subject'){$('#dSubj').value=first.area}
+ $('#dStd').value=STD[$('#dSubj').value]||'';
+ $('#dEntries').innerHTML=es.length?es.map((x,i)=>`<label class="pick"><input type="checkbox" data-i="${i}" data-area="${esc(x.area)}"><span><b>${esc(x.area)} · ${esc(x.act)}</b><br>${esc(x.did)}</span></label>`).join(''):'<p class="hint">이 학생의 자기평가가 없음. 3단계에서 제출해 보세요.</p>';
+ $('#dObs').value=MEMO[id]||'';autoPick();renderDraft()};
+const prinBlock=lens=>`[잘 쓴 기록의 조건]
+1. 장면으로: "적극적, 성실함, 뛰어남" 같은 평가어 대신 관찰한 행동을 쓸 것
+2. 과정으로: 시도 → 어려움 → 해결의 흐름이 보이게
+3. 변화로: 활동 전후로 달라진 생각이나 할 수 있게 된 것을 담을 것 (없으면 억지로 만들지 말 것)
+4. 교과의 말로: ${lens}
+5. 이 학생만의 것으로: 다른 학생에게 붙일 수 없는 선택·방법·관점을 1개 이상`;
+const ORDER={subject:`[문단의 흐름]
+구체화(수업에서 배운 개념과 성취기준) → 개별화(그 안에서 이 학생이 품은 질문과 직접 한 탐구) → 성장 총평(성찰, 후속 탐구, 드러난 역량). 동기, 과정, 결과, 후속이 이어지게 쓸 것`,club:'',career:'',auto:'',beh:''};
+['club','career','auto','beh'].forEach(k=>ORDER[k]=`[문단의 흐름]\n구체적 일화 → 그 장면에서 학생이 한 행동 → 행동으로 드러난 역량${k==='beh'?'. 행동특성 및 종합의견은 대입 추천서처럼 읽히므로 학업, 진로, 인성(공동체, 의사소통)의 특징이 장면과 함께 드러나게 쓸 것':''}`);
+const RULESTXT=`[작성 규칙]
+- 관찰자 시점, 명사형 종결(~함, ~임, ~보임). 같은 종결어 3번 연속 금지, 문장 길이에 변화
+- 활동을 나열하지 말고 가장 두드러진 장면 1~2개를 깊게
+- 학생 자기평가 문장을 그대로 옮기지 말고 교사의 관찰 문장으로 바꿀 것
+- 자료에 없는 사실은 만들지 말 것. 정보가 더 필요하면 그 자리에 [보강: 확인할 내용]을 남길 것
+- 기호는 ' " ‘ ’ “ ” . , ( ) + - 만 사용 (『』, 「」, ·, ~, →, & 등은 쓰지 않음)
+- '그리고', '또는'으로 문장을 잇지 않음. "~하는 모습이 인상적임", "앞으로가 기대됨" 같은 상투적 마무리와 AI가 쓴 듯한 표현을 쓰지 않음
+- 성적 향상, 성취도, 등급과 같은 성적 관련 내용, 대입과 수능 관련 내용을 쓰지 않음
+- 기재 금지: 교외 대회 참가와 수상, 교내 수상과 행사 순위, 공인어학시험 성적, 자격증, 논문, 도서 출간, 특허, 해외 경험, 학원과 인터넷 강의 등 사교육, 모의고사 등 외부 평가, 부모와 친인척의 직업과 지위, 특정 대학과 학과명, 기업명, 상표명, 서비스명
+- 세특과 창체에서 독서를 언급할 때는 '책 제목(저자)' 형식으로 쓰고, 행동특성 및 종합의견에는 책 제목을 쓰지 않음
+- 직책과 기간만 쓰지 말고, 그 직책에서 학생이 직접 보고 설계하고 실행한 행동을 쓸 것
+- 수치와 사례는 학생이 실제로 수행한 사실만 씀`;
+const COMPTXT=`[학생부종합전형 평가요소와 연결]
+근거가 있는 범위 안에서만 학업역량(학업태도, 탐구력), 진로역량(관련 교과 이수 노력, 진로 탐색 경험), 공동체역량(협업과 소통, 나눔과 배려, 성실성과 규칙 준수, 리더십)이 드러나게 쓸 것. 근거가 없는 역량을 끼워 넣거나 역량 이름을 문장에 직접 쓰지 않음.`;
+const renderDraft=()=>{
+ const a=$('#dArea').value,A=AREAS[a],s=$('#dSubj').value;$('#dSubjBox').style.display=a==='subject'?'':'none';
+ const id=$('#dWho').value,es=ENT[id]||[];
+ const picked=[...document.querySelectorAll('#dEntries input:checked')].map(c=>es[+c.dataset.i]).filter(Boolean);
+ const obs=$('#dObs').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ const lens=a==='subject'?LENS[s]:{club:'동아리 성격에 맞는 탐구, 제작, 운영의 언어',career:'관심 분야를 탐색한 방법과 탐색 이후 실제로 해 본 것',auto:'공동체 문제 발견, 의견 수렴과 조정, 실행과 결과',beh:'학습, 관계, 공동체(배려, 나눔, 협력, 규칙 준수) 중 2영역 이상'}[a];
+ const common=a==='subject'&&COMMON_SUBJ.includes(s);$('#dCommon').textContent=common?'공통과목: 1·2학기 합산 500자(1,500바이트)로 작성':'';
+ const head=a==='subject'?`[기록 영역] ${A.full} / 고등학교 ${s} / ${common?'공통과목이므로 1·2학기 합산 500자 이내 (목표 420~480자)':'500자 이내 (목표 420~480자)'}${$('#dStd').value.trim()?'\n[관련 성취기준] '+$('#dStd').value.trim():''}`:`[기록 영역] ${A.full} / ${A.len}`;
+ const mat=`[교사 관찰]\n${obs.length?obs.map(o=>'- '+o).join('\n'):'- (교사 관찰을 1줄 이상 넣으면 초안의 질이 크게 올라감)'}\n\n[학생 자기평가]\n${picked.length?picked.map(x=>`- (${x.area} | ${x.act}${x.roles?' | 역할: '+x.roles:''})\n  한 일: ${x.did}\n  어려움과 해결: ${x.hard}\n  달라진 점: ${x.chg}`).join('\n'):'- (선택한 자기평가 없음)'}`;
+ const ex=a==='subject'?(EX[s]||EX['정보']):A.ex;
+ const style=`[문단 구조 참고]\n${A.plain}\n\n[문체 참고 예시] 내용은 따라 하지 말고 문장의 밀도와 문체만 참고할 것\n${ex}`;
+ let out;
+ if(mode==='draft'){
+  $('#pTitle').textContent='새 초안을 받는 프롬프트';
+  out=`너는 고등학교 학교생활기록부를 25년간 써 온 교사다. 아래 자료로 '${A.full}' 초안을 작성하라. 교사가 이 초안을 고쳐서 최종본을 완성한다.\n\n${head}\n\n${mat}\n\n${ORDER[a]}\n\n${prinBlock(lens)}\n\n${COMPTXT}\n\n${style}\n\n${RULESTXT}\n\n[출력]\nA안: 과정 중심 (위 문단의 흐름을 따름)\nB안: 역량 선행형 (관찰로 확인된 역량을 첫 문장에 쓰고, 이어서 그 근거 장면을 씀. 근거 없는 평가 금지)\n문장별 근거: 각 문장이 교사 관찰과 자기평가 중 무엇에서 왔는지\n역량 키워드: #학업역량 #진로역량 #공동체역량 아래 각각 해당 장면의 키워드 (입력용 문장에는 넣지 않음)\n보강 질문 3개: 교사가 답하면 기록이 가장 좋아지는 질문 (교사가 확인할 수 있는 근거 자료, 예: 실험 노트, 설문 원본, 제작 이력도 함께 제시)\n각 안의 글자 수와 바이트 수 (한글 3바이트, 영문 숫자 공백 1바이트)`;
+ }else{
+  $('#pTitle').textContent='내 문장을 다듬는 프롬프트';
+  const mine=$('#dMine').value.trim();
+  out=`너는 고등학교 학교생활기록부를 25년간 써 온 교사다. 아래는 교사가 직접 쓴 '${A.full}' 초안이다. 사실은 바꾸지 말고, 더 잘 쓴 기록이 되도록 다듬어라.\n\n${head}\n\n[교사 초안]\n${mine||'(여기에 내가 쓴 문장)'}\n\n[참고 자료]\n${mat}\n\n${ORDER[a]}\n\n${prinBlock(lens)}\n\n${COMPTXT}\n\n${RULESTXT}\n\n[출력]\n오타, 중복 표현, 기재요령 위반, 허용되지 않는 기호를 먼저 표로 찾기 (위치 / 문제 / 수정 제안)\n다듬은 문장\n바꾼 부분과 이유 (표: 원래 표현 / 바꾼 표현 / 적용한 조건)\n근거가 약해 보여 교사가 확인할 부분\n글자 수와 바이트 수`;
+ }
+ $('#pOut').textContent=out;
+ const b=bytes($('#dMine').value),lim=a==='beh'?900:1500;$('#dBytes').textContent=`${b.toLocaleString('ko-KR')} / ${lim.toLocaleString('ko-KR')} 바이트`;$('#dBytes').classList.toggle('over',b>lim);
+ if(mode==='polish')checkMine(lim);
+};
+const CHECKS=[
+ ['기재 금지 표현',/교외|대회|수상|입상|자격증|토익|토플|텝스|어학 ?성적|소논문|논문을? ?(작성|게재|투고)|출간|특허|해외|유학|어학연수|학원|과외|인강|인터넷 강의|모의고사|수능|부모|아버지|어머니|대학교|[가-힣]+학과/g],
+ ['성적 관련 표현',/성적이? ?향상|등급|석차|점수가 ?올|성취도가 ?높/g],
+ ['근거 없는 평가어',/뛰어남|뛰어난|탁월|우수함|우수한|적극적으로 참여|성실한 태도|돋보임|돋보이는|리더십을 발휘/g],
+ ['상투적 마무리',/인상적임|인상적이|기대됨|기대되는|귀감이|모범이 됨/g],
+ ['접속어 (그리고, 또는)',/그리고|또는/g],
+ ['학생 1인칭',/(^|\s)(나는|저는|내가|제가)(?=\s)/g],
+ ['진로 상투어',/진로와 연계하여|진로와 연계한|심화 탐구를 수행/g]];
+const checkMine=lim=>{
+ const t=$('#dMine').value,out=[];
+ if(!t.trim()){$('#dCheck').innerHTML='<li>내가 쓴 초안을 넣으면 점검 결과가 나옴</li>';return}
+ const b=bytes(t);if(b>lim)out.push(['분량 초과',`${(b-lim).toLocaleString('ko-KR')}바이트 줄여야 함`]);
+ const bad=[...new Set(t.match(/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9\s'"‘’“”.,()+\-]/g)||[])];
+ if(bad.length)out.push(['허용되지 않는 기호',bad.join(' ')+" (' \" ‘ ’ “ ” . , ( ) + - 만 사용)"]);
+ CHECKS.forEach(([n,re])=>{const m=[...new Set((t.match(re)||[]).map(x=>x.trim()))];if(m.length)out.push([n,m.join(', ')])});
+ const w=t.replace(/[.,()'"]/g,' ').split(/\s+/).filter(x=>x.length>1);const cnt={};for(let i=0;i<w.length-1;i++){const k=w[i]+' '+w[i+1];cnt[k]=(cnt[k]||0)+1}
+ const dup=Object.entries(cnt).filter(([k,v])=>v>1).map(([k])=>k);if(dup.length)out.push(['중복 표현',dup.slice(0,5).join(', ')]);
+ const sents=t.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim().replace(/[.!?\s]+$/,'')).filter(Boolean);
+ const noun=sents.filter(x=>{const c=x.slice(-1).charCodeAt(0)-0xAC00;return !(c>=0&&c<11172&&c%28===16)});
+ if(noun.length)out.push(['명사형 종결이 아닌 문장',noun.map(x=>'…'+x.slice(-10)).join(' / ')]);
+ $('#dCheck').innerHTML=out.length?out.map(([n,v])=>`<li><b>${esc(n)}</b> ${esc(v)}</li>`).join(''):'<li class="ok"><b>통과</b> 규칙으로 찾을 수 있는 문제는 없음</li>';
+};
+$('#dSelf').innerHTML=['수업에서 출발했나?','이 학생만의 행동인가?','과정이 이어지는가?','연계성이 보이는가?','역량으로 맺었나?','근거 없는 칭찬은 없나?'].map((q,i)=>`<label class="pick"><input type="checkbox"><span>${i+1}. ${q}</span></label>`).join('');
+$('#dWho').onchange=draftStudent;
+$('#dArea').onchange=()=>{autoPick();renderDraft()};
+$('#dSubj').onchange=()=>{$('#dStd').value=STD[$('#dSubj').value]||'';autoPick();renderDraft()};
+['#dStd','#dObs','#dMine'].forEach(s=>$(s).addEventListener('input',renderDraft));
+$('#dEntries').addEventListener('change',renderDraft);
+const setMode=m=>{mode=m;$('#mDraft').setAttribute('aria-pressed',m==='draft');$('#mPolish').setAttribute('aria-pressed',m==='polish');$('#dMineBox').style.display=m==='polish'?'':'none';renderDraft()};
+$('#mDraft').onclick=()=>setMode('draft');$('#mPolish').onclick=()=>setMode('polish');
+$('#pCopy').onclick=e=>copy($('#pOut').textContent,e.target);
+$('#dMine').value='수업에 적극적으로 참여하며 인공지능 모델 실습을 성실히 수행함. 그리고 과적합 문제를 잘 해결하였고 『인공지능 개론』을 읽고 진로와 연계하여 심화 탐구를 함. 컴퓨터공학과 진학을 위해 노력하는 모습이 인상적임.';
+$('#pRes').innerHTML='<p><span class="tag">A안</span>인공지능 단원의 지도학습 분류 실습에서 손글씨 숫자 데이터로 모델을 학습시키던 중, 훈련 데이터의 정확도는 높지만 새로운 데이터에서는 성능이 크게 떨어지는 현상을 발견함. 데이터를 훈련용과 검증용으로 나누고 모델의 복잡도를 단계별로 바꿔 가며 두 정확도의 변화를 그래프로 비교해 과적합이 일어나는 지점을 찾아냄. 모둠 발표에서 정확도만으로 모델을 평가하면 생기는 문제를 검증 결과와 함께 설명하였으며, 새로운 데이터에 대한 일반화 성능이 모델 평가의 기준이 된다는 점을 스스로 정리함. (약 330자)</p><p><b>역량 키워드</b><br><span class="kw a">#학업역량</span> 오류 원인 탐구, 검증 설계 <span class="kw c">#진로역량</span> 인공지능 모델 평가 <span class="kw m">#공동체역량</span> 발표로 공유</p><p><b>보강 질문</b><br>1. 복잡도를 바꾼 아이디어는 스스로 낸 것인가요, 피드백 이후인가요?<br>2. 발표 뒤 다른 모둠의 반응이나 질문이 있었나요?<br>3. 데이터 양을 달리한 추가 실험을 실제로 했나요?</p><p class="hint">교사는 보강 질문에 한 줄씩 답한 뒤 다시 요청하거나, 이 초안을 직접 고쳐 씀.</p>';
+
+/* ---------- boot ---------- */
+renderRw();renderPt();renderTeacher('10101');['did','hard','chg'].forEach(coach);
+$('#dWho').value='10101';draftStudent();show();
+}
+</script>
+</body>
+</html>
+
+</body></html>
